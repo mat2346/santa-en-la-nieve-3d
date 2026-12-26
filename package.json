@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "node --input-type=module --check < game.js",
+    "test": "node --input-type=module --check < game.js && node --input-type=module --check < magic.js",
     "start": "python3 -m http.server 8080"
   },
   "keywords": [],
