@@ -1,0 +1,16 @@
+{
+  "name": "tripo",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --input-type=module --check < game.js",
+    "start": "python3 -m http.server 8080"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "three": "^0.128.0"
+  }
+}
