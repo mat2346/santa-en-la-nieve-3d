@@ -218,7 +218,7 @@ function animateWeather(dt,t){
 }
 const count=document.querySelector('#count'),message=document.querySelector('#message');
 let keys=new Set(),pos=new T.Vector3(),velocity=new T.Vector3(),heading=Math.PI/2,yaw=Math.PI/2,pitch=.36;
-let vy=0,grounded=true,coyote=.1,buffer=0,boost=0,boostReady=true,score=0,checkpoint=0,won=false,notice=0;
+let vy=0,grounded=true,coyote=.1,buffer=0,boost=0,boostReady=true,score=0,checkpoint=0,won=false,notice=0,gameStarted=false;
 let boostDir=new T.Vector3(1,0,0);
 function note(s){message.textContent=s;message.style.display='block';notice=2}
 function spawn(i){let p=islands[i];let xx=p.x,zz=p.z;
@@ -229,7 +229,7 @@ function spawn(i){let p=islands[i];let xx=p.x,zz=p.z;
  pos.set(xx,terrainHeight(xx,zz),zz);velocity.set(0,0,0);vy=0;grounded=true;coyote=.1;boost=0;boostReady=true
 }
 function reset(){score=0;checkpoint=0;won=false;yaw=Math.PI/2;heading=yaw;pitch=.36;gifts.forEach(g=>{g.got=false;if(g.object)g.object.visible=true});spawn(0);count.textContent='Regalos 0 / '+gifts.length;message.style.display='none';keys.clear()}
-document.querySelector('#reset').onclick=reset;
+document.querySelector('#reset').onclick=reset;window.beginGameplay=()=>{gameStarted=true;keys.clear();document.querySelector("#exitGame").style.display="inline-block"};window.exitGameplay=()=>{gameStarted=false;reset();document.querySelector("#exitGame").style.display="none";document.querySelector("#startGame").disabled=false;document.querySelector("#startGame").textContent="JUGAR";document.querySelector("#countdown").textContent="¿Listo?";document.querySelector("#startScreen").style.display="grid"};
 function press(k){if(!keys.has(k)){
  if(k==='Space')buffer=.14;
  if(k==='ShiftLeft'||k==='ShiftRight')if(boostReady){boost=.32;boostReady=false}
@@ -333,7 +333,7 @@ function frame(){
  let f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
  let r=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
  wish.copy(forward).multiplyScalar(f).addScaledVector(right,r);if(wish.lengthSq()>1)wish.normalize();
- if(!won){
+ if(!won&&gameStarted){
   if(boost>0&&boost>=.319){boostDir.copy(wish.lengthSq()?wish:forward)}
   if(boost>0){boost-=dt;velocity.copy(boostDir).multiplyScalar(18)}
   else{let desired=wish.clone().multiplyScalar(keys.has('ShiftLeft')||keys.has('ShiftRight')?13:9),delta=desired.sub(velocity),acc=(grounded?32:17)*dt;if(delta.length()>acc)delta.setLength(acc);velocity.add(delta);if(!f&&!r&&grounded)velocity.multiplyScalar(Math.exp(-7*dt))}
@@ -374,4 +374,4 @@ function frame(){
  renderer.render(scene,camera)
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-reset();camera.position.copy(pos).add(new T.Vector3(-8,5,0));document.querySelector('#loading').remove();frame();
+reset();camera.position.copy(pos).add(new T.Vector3(-8,5,0));document.querySelector('#loading').remove();document.querySelector('#startScreen').style.display='grid';frame();
